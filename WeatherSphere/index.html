@@ -1,0 +1,835 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>WeatherSphere</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="logo">
+            🌦️ <span>WeatherSphere</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#dashboard">🏠 Dashboard</a>
+            <a href="#weather-alerts">⚠️ Weather Alerts</a>
+            <a href="#weather-notifications">🔔 Notifications</a>
+            <a href="#air-quality">🌿 Air Quality</a>
+            <a href="#uv-monitor">☀️ UV Monitor</a>
+            <a href="#historical-weather">📈 Historical Weather</a>
+            <a href="#smart-recommendations">🌤️ Smart Recommendations</a>
+            <a href="#forecast">📅 Forecast</a>
+            <a href="#analytics">📊 Analytics</a>
+            <a href="#global-map">🌍 Global Map</a>
+            <a href="#global-cities">🏙️ Global Cities</a>
+            <a href="#city-comparison">⚖️ Compare Cities</a>
+        </nav>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h1>Weather Dashboard</h1>
+                <p id="currentDate">Live Weather Updates</p>
+            </div>
+
+            <div class="account-controls">
+                <span class="account-user">
+                    {{ logged_in_user }}
+                </span>
+
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden"
+                           name="csrf_token"
+                           value="{{ csrf_token }}">
+                    <button type="submit" class="logout-button">
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+            <div class="search-box">
+
+                <input type="text"
+                       id="citySearch"
+                       placeholder="Search city...">
+
+                <button id="searchButton" type="button">
+                    Search
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- CURRENT WEATHER -->
+        <section id="dashboard" class="dashboard-section">
+
+            <div class="section-heading">
+                <h2>🌤️ Current Weather</h2>
+                <p>Real-time weather information for your selected city.</p>
+            </div>
+
+            <div class="weather-overview">
+
+                <div class="weather-main-card">
+
+                    <h2 id="cityName">Hyderabad</h2>
+
+                    <h1>
+                        <span id="temperature">--</span>°C
+                    </h1>
+
+                    <p id="weatherDescription">Loading weather...</p>
+
+                    <p>
+                        Feels Like:
+                        <span id="feelsLike">--</span>°C
+                    </p>
+
+                </div>
+
+                <div class="weather-details-grid">
+
+                    <div class="weather-card">
+                        <h3>💧 Humidity</h3>
+                        <p><span id="humidity">--</span>%</p>
+                    </div>
+
+                    <div class="weather-card">
+                        <h3>💨 Wind Speed</h3>
+                        <p><span id="windSpeed">--</span> km/h</p>
+                    </div>
+
+                    <div class="weather-card">
+                        <h3>🌡️ Pressure</h3>
+                        <p><span id="pressure">--</span> hPa</p>
+                    </div>
+
+                    <div class="weather-card">
+                        <h3>🌅 Sunrise</h3>
+                        <p id="sunrise">--</p>
+                    </div>
+
+                    <div class="weather-card">
+                        <h3>🌇 Sunset</h3>
+                        <p id="sunset">--</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- WEATHER ALERTS -->
+        <section id="weather-alerts" class="weather-alerts-section">
+
+            <div class="section-heading">
+                <h2>⚠️ Weather Alerts & Notifications</h2>
+                <p>
+                    Important weather conditions based on the selected
+                    city's forecast.
+                </p>
+            </div>
+
+            <div class="weather-alerts-summary">
+                <div class="weather-alerts-summary-icon">🔔</div>
+
+                <div>
+                    <h3 id="weatherAlertStatus">
+                        Checking Weather Conditions...
+                    </h3>
+
+                    <p id="weatherAlertDescription">
+                        Please wait while we analyse the forecast.
+                    </p>
+                </div>
+            </div>
+
+            <div id="weatherAlertsContainer"
+                 class="weather-alerts-grid">
+
+                <div class="weather-alert-loading">
+                    <span>🌍</span>
+                    <p>Analysing weather conditions...</p>
+                </div>
+
+            </div>
+
+            <p class="weather-alert-disclaimer">
+                These are automated forecast-based alerts, not official
+                government emergency warnings.
+            </p>
+
+        </section>
+
+
+        <!-- BROWSER WEATHER NOTIFICATIONS -->
+        <section id="weather-notifications"
+                 class="weather-notifications-section">
+
+            <div class="section-heading">
+                <h2>🔔 Weather Notifications</h2>
+                <p>
+                    Receive browser notifications about important
+                    weather conditions.
+                </p>
+            </div>
+
+            <div class="notification-main-card">
+
+                <div class="notification-icon">
+                    🔔
+                </div>
+
+                <div class="notification-content">
+
+                    <h3>Smart Weather Alerts</h3>
+
+                    <p id="notificationStatus">
+                        Notifications are currently disabled.
+                    </p>
+
+                    <span>
+                        Get notified about potential rain, thunderstorms,
+                        extreme heat and strong winds.
+                    </span>
+
+                </div>
+
+                <button id="notificationToggle"
+                        class="notification-toggle-btn"
+                        type="button">
+                    Enable Notifications
+                </button>
+
+            </div>
+
+            <div class="notification-info">
+                <span>💡</span>
+
+                <p>
+                    Browser permission is required. You can disable
+                    notifications anytime. Alerts are based on
+                    forecast data and are not official emergency warnings.
+                </p>
+            </div>
+
+        </section>
+
+
+        <!-- AIR QUALITY MONITORING -->
+        <section id="air-quality" class="air-quality-section">
+
+            <div class="section-heading">
+                <h2>🌿 Air Quality Monitoring</h2>
+                <p>Live air quality insights for your selected city.</p>
+            </div>
+
+            <div class="air-quality-main-card">
+
+                <div>
+                    <p class="air-quality-label">
+                        US AIR QUALITY INDEX
+                    </p>
+
+                    <h2 id="aqiValue">--</h2>
+
+                    <span id="aqiCategory" class="aqi-category">
+                        Loading...
+                    </span>
+                </div>
+
+                <div class="aqi-icon">🌿</div>
+
+            </div>
+
+            <div class="aqi-scale-section">
+
+                <h3>🎨 Air Quality Index Scale</h3>
+
+                <p class="aqi-scale-description">
+                    Understand what the AQI value means.
+                </p>
+
+                <div class="aqi-color-bar">
+                    <div class="aqi-color-segment aqi-good"></div>
+                    <div class="aqi-color-segment aqi-moderate"></div>
+                    <div class="aqi-color-segment aqi-sensitive"></div>
+                    <div class="aqi-color-segment aqi-unhealthy"></div>
+                    <div class="aqi-color-segment aqi-very-unhealthy"></div>
+                    <div class="aqi-color-segment aqi-hazardous"></div>
+                </div>
+
+                <div class="aqi-scale-grid">
+
+                    <div class="aqi-scale-item">
+                        <span class="aqi-dot aqi-good-dot"></span>
+                        <strong>0–50</strong>
+                        <p>Good</p>
+                    </div>
+
+                    <div class="aqi-scale-item">
+                        <span class="aqi-dot aqi-moderate-dot"></span>
+                        <strong>51–100</strong>
+                        <p>Moderate</p>
+                    </div>
+
+                    <div class="aqi-scale-item">
+                        <span class="aqi-dot aqi-sensitive-dot"></span>
+                        <strong>101–150</strong>
+                        <p>Sensitive Groups</p>
+                    </div>
+
+                    <div class="aqi-scale-item">
+                        <span class="aqi-dot aqi-unhealthy-dot"></span>
+                        <strong>151–200</strong>
+                        <p>Unhealthy</p>
+                    </div>
+
+                    <div class="aqi-scale-item">
+                        <span class="aqi-dot aqi-very-unhealthy-dot"></span>
+                        <strong>201–300</strong>
+                        <p>Very Unhealthy</p>
+                    </div>
+
+                    <div class="aqi-scale-item">
+                        <span class="aqi-dot aqi-hazardous-dot"></span>
+                        <strong>301+</strong>
+                        <p>Hazardous</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="air-quality-grid">
+
+                <div class="air-quality-card">
+                    <h3>🌫️ PM2.5</h3>
+                    <p id="pm25Value">--</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="air-quality-card">
+                    <h3>🌁 PM10</h3>
+                    <p id="pm10Value">--</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="air-quality-card">
+                    <h3>☁️ Carbon Monoxide</h3>
+                    <p id="coValue">--</p>
+                    <span>µg/m³</span>
+                </div>
+
+                <div class="air-quality-card">
+                    <h3>🧪 Nitrogen Dioxide</h3>
+                    <p id="no2Value">--</p>
+                    <span>µg/m³</span>
+                </div>
+
+            </div>
+
+            <p id="airQualityTime" class="air-quality-time">
+                Air quality data will appear here.
+            </p>
+
+        </section>
+
+
+        <!-- UV INDEX MONITOR -->
+        <section id="uv-monitor" class="uv-monitor-section">
+
+            <div class="section-heading">
+                <h2>☀️ UV Index & Sun Protection Monitor</h2>
+                <p>
+                    Monitor ultraviolet radiation and understand
+                    daily sun exposure levels.
+                </p>
+            </div>
+
+            <div class="uv-main-card">
+
+                <div class="uv-main-content">
+
+                    <p class="uv-label">CURRENT UV INDEX</p>
+
+                    <div class="uv-value-row">
+                        <h1 id="uvValue">--</h1>
+
+                        <span id="uvCategory" class="uv-category">
+                            Loading...
+                        </span>
+                    </div>
+
+                    <p id="uvDescription">
+                        Checking current ultraviolet radiation...
+                    </p>
+
+                    <p id="uvCity">Selected city</p>
+
+                </div>
+
+                <div class="uv-sun-icon">☀️</div>
+
+            </div>
+
+            <div class="uv-scale-card">
+
+                <h3>🎨 UV Risk Level</h3>
+
+                <p>
+                    Understand the different ultraviolet exposure levels.
+                </p>
+
+                <div class="uv-color-bar">
+                    <div class="uv-color-segment uv-low"></div>
+                    <div class="uv-color-segment uv-moderate"></div>
+                    <div class="uv-color-segment uv-high"></div>
+                    <div class="uv-color-segment uv-very-high"></div>
+                    <div class="uv-color-segment uv-extreme"></div>
+                </div>
+
+                <div class="uv-scale-grid">
+                    <div><strong>0–2</strong><p>Low</p></div>
+                    <div><strong>3–5</strong><p>Moderate</p></div>
+                    <div><strong>6–7</strong><p>High</p></div>
+                    <div><strong>8–10</strong><p>Very High</p></div>
+                    <div><strong>11+</strong><p>Extreme</p></div>
+                </div>
+
+            </div>
+
+            <div class="uv-recommendations-card">
+
+                <div class="uv-recommendations-heading">
+                    <span>🛡️</span>
+
+                    <div>
+                        <h3>Sun Protection Guide</h3>
+                        <p>
+                            Recommendations based on the current UV level.
+                        </p>
+                    </div>
+                </div>
+
+                <div id="uvRecommendations"
+                     class="uv-recommendations-list">
+
+                    <p>Loading sun protection recommendations...</p>
+
+                </div>
+
+            </div>
+
+            <div class="uv-forecast-card">
+
+                <div class="uv-forecast-heading">
+                    <h3>📅 7-Day UV Forecast</h3>
+                    <p>Daily maximum UV exposure forecast.</p>
+                </div>
+
+                <div id="uvForecastContainer" class="uv-forecast-grid">
+                    <p>Loading UV forecast...</p>
+                </div>
+
+            </div>
+
+            <p class="uv-disclaimer">
+                UV values are model-based estimates from Open-Meteo.
+                Actual exposure can vary with clouds, shade, altitude
+                and local conditions.
+            </p>
+
+        </section>
+
+
+        <!-- HISTORICAL WEATHER & TRENDS -->
+        <section id="historical-weather" class="historical-weather-section">
+
+            <div class="section-heading">
+                <h2>📈 Historical Weather & Trends</h2>
+                <p>
+                    Explore past weather conditions and analyse
+                    historical climate patterns.
+                </p>
+            </div>
+
+            <div class="historical-search-card">
+
+                <div class="historical-search-heading">
+                    <h3>🗓️ Explore Past Weather</h3>
+                    <p>Select a city and date to retrieve historical data.</p>
+                </div>
+
+                <div class="historical-controls">
+
+                    <div class="historical-input-group">
+                        <label for="historicalCity">City</label>
+
+                        <input type="text"
+                               id="historicalCity"
+                               placeholder="Enter city name"
+                               value="Hyderabad">
+                    </div>
+
+                    <div class="historical-input-group">
+                        <label for="historyDate">Select Date</label>
+
+                        <input type="date"
+                               id="historyDate">
+                    </div>
+
+                    <button type="button"
+                            id="historySearchButton">
+                        🔍 Explore History
+                    </button>
+
+                </div>
+
+                <p class="historical-date-note">
+                    Select a past date for which historical weather
+                    records are available.
+                </p>
+
+            </div>
+
+            <div id="historicalResultHeading"
+                 class="historical-result-heading">
+
+                <h3>🌍 Historical Weather Report</h3>
+
+                <p id="historicalLocation">
+                    Select a city and date to view its weather history.
+                </p>
+
+            </div>
+
+            <div id="historicalWeatherResults"
+                 class="historical-weather-grid">
+
+                <div class="historical-placeholder">
+                    <span>📊</span>
+                    <h3>Your historical weather data will appear here.</h3>
+                    <p>Choose a date and click Explore History.</p>
+                </div>
+
+            </div>
+
+            <div class="historical-chart-card">
+
+                <div class="historical-chart-heading">
+                    <h3>📊 Historical Temperature Analysis</h3>
+                    <p>
+                        Compare maximum, minimum and average
+                        temperatures for the selected day.
+                    </p>
+                </div>
+
+                <div class="historical-chart-container">
+                    <canvas id="historicalChart"></canvas>
+                </div>
+
+            </div>
+
+            <p class="historical-disclaimer">
+                Historical weather values are retrieved from the
+                Open-Meteo archive. Data availability and accuracy
+                depend on the underlying weather models and records.
+            </p>
+
+        </section>
+
+
+        <!-- SMART WEATHER RECOMMENDATIONS -->
+        <section id="smart-recommendations"
+                 class="smart-recommendations-section">
+
+            <div class="section-heading">
+                <h2>🌤️ Smart Weather Recommendations</h2>
+                <p>
+                    Personalized suggestions based on your city's
+                    current weather and forecast.
+                </p>
+            </div>
+
+            <div class="smart-recommendations-location">
+                <span>📍</span>
+                <p>
+                    Recommendations for:
+                    <strong id="recommendationCity">Hyderabad</strong>
+                </p>
+            </div>
+
+            <div class="recommendations-grid">
+
+                <div class="recommendation-card" id="clothingCard">
+                    <div class="recommendation-icon">👕</div>
+                    <div class="recommendation-content">
+                        <h3>Clothing Suggestions</h3>
+                        <p id="clothingAdvice">Waiting for weather data...</p>
+                    </div>
+                </div>
+
+                <div class="recommendation-card" id="umbrellaCard">
+                    <div class="recommendation-icon">☂️</div>
+                    <div class="recommendation-content">
+                        <h3>Umbrella Reminder</h3>
+                        <p id="umbrellaAdvice">Waiting for weather data...</p>
+                    </div>
+                </div>
+
+                <div class="recommendation-card" id="outdoorCard">
+                    <div class="recommendation-icon">🌳</div>
+                    <div class="recommendation-content">
+                        <h3>Outdoor Activities</h3>
+                        <p id="outdoorAdvice">Waiting for weather data...</p>
+                    </div>
+                </div>
+
+                <div class="recommendation-card" id="hydrationCard">
+                    <div class="recommendation-icon">💧</div>
+                    <div class="recommendation-content">
+                        <h3>Hydration Reminder</h3>
+                        <p id="hydrationAdvice">Waiting for weather data...</p>
+                    </div>
+                </div>
+
+                <div class="recommendation-card" id="windCard">
+                    <div class="recommendation-icon">🌬️</div>
+                    <div class="recommendation-content">
+                        <h3>Wind Safety</h3>
+                        <p id="windAdvice">Waiting for weather data...</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="recommendations-note">
+                Recommendations are general guidance based on
+                model-based weather information. Always consider
+                local conditions.
+            </p>
+
+        </section>
+
+
+        <!-- FORECAST -->
+        <section id="forecast" class="forecast-section">
+
+            <div class="section-heading">
+                <h2>📅 7-Day Weather Forecast</h2>
+                <p>Plan your week with upcoming weather conditions.</p>
+            </div>
+
+            <div id="forecastContainer" class="forecast-container">
+                <p>Loading forecast...</p>
+            </div>
+
+            <div class="section-heading">
+                <h2>🕒 Hourly Forecast</h2>
+                <p>Weather conditions throughout the day.</p>
+            </div>
+
+            <div class="hourly-carousel">
+
+                <button class="hourly-arrow left-arrow"
+                        id="hourlyPrev"
+                        type="button"
+                        aria-label="Previous hourly forecast">
+                    &#10094;
+                </button>
+
+                <div id="hourlyContainer" class="hourly-container">
+                    <p>Loading hourly forecast...</p>
+                </div>
+
+                <button class="hourly-arrow right-arrow"
+                        id="hourlyNext"
+                        type="button"
+                        aria-label="Next hourly forecast">
+                    &#10095;
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ANALYTICS -->
+        <section id="analytics" class="analytics-section">
+
+            <div class="section-heading">
+                <h2>📊 Weather Analytics</h2>
+                <p>Visual insights into weather patterns.</p>
+            </div>
+
+            <div class="analytics-grid">
+
+                <div class="analytics-card">
+                    <h3>🌧️ Rain Probability</h3>
+                    <div class="chart-container">
+                        <canvas id="rainChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>🌡️ Temperature Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="analytics-card">
+                    <h3>💧 Humidity Analysis</h3>
+                    <div class="chart-container">
+                        <canvas id="humidityChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- GLOBAL MAP -->
+        <section id="global-map" class="map-section">
+
+            <div class="section-heading">
+                <h2>🌍 Global Weather Map</h2>
+                <p>Explore locations around the world.</p>
+            </div>
+
+            <div class="map-info">
+
+                <span>
+                    📍 Click anywhere on the map or search for a city.
+                </span>
+
+                <div class="map-search">
+
+                    <input type="text"
+                           id="mapSearchInput"
+                           placeholder="Search a city (e.g. London, Tokyo)...">
+
+                    <button type="button" id="mapSearchButton">
+                        Search Location
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div id="weatherMap"></div>
+
+            <div id="mapWeatherInfo" class="map-weather-info">
+
+                <h3>🌍 Explore the World</h3>
+
+                <p>
+                    Search for a city or select a location on the map
+                    to view its weather information.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- GLOBAL CITY WEATHER -->
+        <section id="global-cities" class="global-cities-section">
+
+            <div class="section-heading">
+                <h2>🌎 Global City Weather</h2>
+                <p>Explore live weather conditions across major cities.</p>
+            </div>
+
+            <div id="globalCitiesContainer" class="global-cities-grid">
+                <p>Loading global weather information...</p>
+            </div>
+
+        </section>
+
+
+        <!-- CITY COMPARISON -->
+        <section id="city-comparison" class="comparison-section">
+
+            <div class="section-heading">
+                <h2>⚖️ City Weather Comparison</h2>
+                <p>Compare weather conditions between two cities.</p>
+            </div>
+
+            <div class="comparison-controls">
+
+                <input type="text"
+                       id="compareCity1"
+                       placeholder="First city (e.g. Hyderabad)">
+
+                <span>VS</span>
+
+                <input type="text"
+                       id="compareCity2"
+                       placeholder="Second city (e.g. London)">
+
+                <button id="compareButton" type="button">
+                    Compare Cities
+                </button>
+
+            </div>
+
+            <div id="comparisonResult" class="comparison-result">
+                <p>Enter two cities to compare their weather.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT LIBRARIES -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<!-- PROJECT JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/global-markers.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/map-layers.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/global-cities.js') }}"></script>
+
+<script src="{{ url_for('static', filename='js/city-comparison.js') }}"></script>
+
+</body>
+</html>
